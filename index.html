@@ -46,7 +46,7 @@ nav a{display:grid;place-items:center;min-height:44px;border:2px solid var(--br)
 nav a.on{background:var(--br);color:var(--cr)}
 nav a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 </style>
-<nav><a href="#food">Food</a><a href="#drinks">Drinks</a><a href="#snacks">Snacks</a><a href="#pay">Pay</a></nav>
+<nav><a href="#food">Food</a><a href="#drinks">Drinks</a><a href="#snacks">Snacks</a><a href="#pay">Order</a></nav>
 
 <style>
 section.list{padding:22px 14px 4px}
@@ -109,6 +109,30 @@ section.list{padding:22px 14px 4px}
 <style>
 #pay{margin-top:26px;background:var(--br);color:var(--cr);padding:28px 18px 34px}
 #pay h2{font-size:38px;color:var(--mus)}
+.empty{margin-top:12px;background:#ffffff14;padding:16px;font-size:15px}
+.flow{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:0}
+.flow>li{display:grid;grid-template-columns:40px 1fr;gap:12px;position:relative;padding-bottom:22px}
+.flow>li:not(:last-child)::before{content:"";position:absolute;left:19px;top:42px;bottom:0;width:2px;background:var(--mus);opacity:.5}
+.sn{width:40px;height:40px;background:var(--mus);color:var(--br);display:grid;place-items:center;font-family:"Bagel Fat One";font-size:22px}
+.sc h3{font-family:"Bagel Fat One";font-weight:400;font-size:22px;margin:6px 0 10px;color:var(--cr)}
+.sc h3 #tt{color:var(--mus)}
+.oc{font-family:"DM Sans";font-weight:700;font-size:14px;background:var(--mus);color:var(--br);padding:2px 8px;vertical-align:middle;margin-left:4px}
+.sc .ol{display:block;list-style:none;margin:0;padding:0;background:var(--cr);color:var(--br)}
+.sc .ol li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-bottom:2px dashed var(--sand)}
+.q{display:flex;align-items:center;gap:6px}.q b{min-width:16px;text-align:center}
+.sc .ol .q button{min-height:0;min-width:0;padding:0;width:32px;height:32px;border:2px solid var(--br);background:#fff;color:var(--br);font:700 16px "DM Sans";cursor:pointer}
+.on{font-weight:500;font-size:15px}.ov{font-weight:700}
+.otot{display:flex;justify-content:space-between;align-items:center;background:var(--mus);color:var(--br);padding:10px 12px}
+.otot b{font-family:"Bagel Fat One";font-weight:400;font-size:22px}
+.clr{background:none;border:0;color:var(--cr);opacity:.7;text-decoration:underline;font:500 13px "DM Sans";padding:8px 0;cursor:pointer;min-height:36px}
+.sc label{display:block;font-size:13px;font-weight:700;margin:8px 0 6px}
+.sc input{width:100%;font:16px "DM Sans";min-height:46px;padding:0 12px;border:2px solid var(--mus);background:#fff;color:var(--br)}
+.sc input:focus-visible{outline:3px solid var(--hot)}
+.cpa{font:700 15px "DM Sans";min-height:44px;padding:0 16px;border:0;background:var(--mus);color:var(--br);cursor:pointer;margin-bottom:10px}
+.sc .acct{margin-top:0}
+.tip{font-size:14px;opacity:.85;margin:10px 0 0}
+.wab{display:grid;place-items:center;min-height:54px;background:#1F8A4C;color:#fff;font-weight:700;text-decoration:none;font-size:17px;margin-top:10px}
+.wab:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
 .acct{background:var(--cr);color:var(--br);border-radius:0;margin-top:14px;padding:4px 16px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:2px dashed var(--sand)}
 .row:last-child{border:0}
@@ -122,15 +146,29 @@ section.list{padding:22px 14px 4px}
 .stp b{display:block;font-family:"Bagel Fat One";font-weight:400;font-size:22px;color:var(--mus)}
 </style>
 <section id="pay">
-  <h2 class="disp">Order &amp; pay</h2>
-  <div class="wa" id="wa"><label for="cn">Your name (so we can call you)</label><input id="cn" autocomplete="given-name" placeholder="e.g. Tolu"><a id="wal" class="wab" target="_blank" rel="noopener">Send my order on WhatsApp</a><p>Then send your transfer screenshot in the same chat.</p></div>
-  <div class="tot" id="tot"><div><small style="display:block;font-size:13px">Your total to transfer</small><b id="tt">₦0</b></div><button id="tc">Copy</button></div>
-  <div class="acct">
-    <div class="row"><div><small>Bank</small><b>Bank name</b></div></div>
-    <div class="row"><div><small>Account name</small><b>Account name</b></div><button data-c="Account name">Copy</button></div>
-    <div class="row"><div><small>Account number</small><b>0000000000</b></div><button data-c="0000000000">Copy</button></div>
+  <h2 class="disp">Your order</h2>
+  <div id="co-empty" class="empty">Nothing here yet. Tap <b>Add</b> on any dish or drink and it will show up here.</div>
+  <div id="co-steps" hidden>
+    <ol class="flow">
+      <li><div class="sn">1</div><div class="sc"><h3>Check your order <span class="oc" id="oc"></span></h3>
+        <ul class="ol" id="ol"></ul>
+        <div class="otot"><span>Total</span><b id="ot">₦0</b></div>
+        <button class="clr" id="clr">Clear order</button>
+        <label for="cn">Your name, so we can call you</label><input id="cn" autocomplete="given-name" placeholder="e.g. Tolu"></div></li>
+      <li><div class="sn">2</div><div class="sc"><h3>Transfer <span id="tt">₦0</span></h3>
+        <button class="cpa" id="tc" data-v="0">Copy amount</button>
+        <div class="acct">
+          <div class="row"><div><small>Bank</small><b>Bank name</b></div></div>
+          <div class="row"><div><small>Account name</small><b>Account name</b></div><button data-c="Account name">Copy</button></div>
+          <div class="row"><div><small>Account number</small><b>0000000000</b></div><button data-c="0000000000">Copy</button></div>
+        </div>
+        <p class="tip">Take a screenshot once your transfer goes through.</p></div></li>
+      <li><div class="sn">3</div><div class="sc"><h3>Send it to Chef Eunice</h3>
+        <p class="tip">Your order is already typed out. Attach your payment screenshot and hit send.</p>
+        <a id="wal" class="wab" target="_blank" rel="noopener">Send order on WhatsApp</a>
+        <p class="tip">Show your order number at the counter to collect.</p></div></li>
+    </ol>
   </div>
-  <div class="stp"><div><b>1</b>Send your order on WhatsApp</div><div><b>2</b>Transfer the total</div><div><b>3</b>Send the screenshot</div></div>
 </section>
 
 <style>
@@ -178,7 +216,8 @@ section.list{padding:22px 14px 4px}
 .bar{position:fixed;left:50%;bottom:12px;width:min(416px,calc(100% - 24px));transform:translate(-50%,140%);transition:transform .25s;z-index:15;background:var(--br);color:var(--cr);border-radius:0;box-shadow:0 10px 30px #3b241666;padding:10px 12px 10px 16px}
 .bar.show{transform:translate(-50%,0)}
 .bar .r1{display:flex;align-items:center;gap:10px}
-.bar .r1 b{flex:1;font-size:15px}.bar .r1 b span{font-family:"Bagel Fat One";font-weight:400;font-size:20px;color:var(--mus);margin-left:6px}
+.bar #bn{font-family:"DM Sans";font-size:14px;color:var(--cr);margin:0}
+.bar .r1 b{flex:1;font-size:15px;display:flex;align-items:baseline;gap:8px}.bar .r1 b span{font-family:"Bagel Fat One";font-weight:400;font-size:20px;color:var(--mus);margin-left:6px}
 .bar button{font:700 14px "DM Sans";min-height:44px;border:0;border-radius:0;padding:0 14px;cursor:pointer}
 .bar .tog{background:transparent;color:var(--cr);border:2px solid var(--cr)}.bar .go{background:var(--mus);color:var(--br)}
 .ol{list-style:none;margin:10px 0 2px;padding:0;display:none;max-height:40vh;overflow:auto}
@@ -190,7 +229,7 @@ section.list{padding:22px 14px 4px}
 .tot button{font:700 15px "DM Sans";min-height:44px;padding:0 16px;border:0;border-radius:0;background:var(--br);color:var(--cr);cursor:pointer}
 main{padding-bottom:10px}
 </style>
-<div class="bar" id="bar" aria-live="polite"><div class="r1"><b>My order<span id="bt">₦0</span></b><button class="tog" id="btog">See list</button><button class="go" id="bgo">Order &amp; pay</button></div><ul class="ol" id="ol"></ul></div>
+<div class="bar" id="bar" aria-live="polite"><div class="r1"><b><span id="bn">0 items</span><span id="bt">₦0</span></b><button class="go" id="bgo">Checkout →</button></div></div>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="st"><button class="x" id="x" aria-label="Close">×</button><div class="sb"><div class="t"><h3 class="cond" id="st"></h3><span class="p" id="sP"></span></div><p id="sd"></p><div class="lab">What's in it</div><div class="ing" id="si"></div><div class="tg" id="sg"></div><div class="add" id="sa"></div><p class="pk" id="pk" hidden></p></div></div>
 
@@ -210,28 +249,28 @@ const leaf=`<ellipse cx="66" cy="30" rx="9" ry="4.5" fill="#3E8E41" transform="r
 const sweets=(bg,items)=>`<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">${pat[bg[0]](bg[1],bg[2])}<rect x="14" y="20" width="72" height="62" rx="10" fill="#C9A26B" stroke="#3B2416" stroke-width="1.5"/><rect x="19" y="25" width="62" height="52" rx="7" fill="#E9CFA5"/>${items}</svg>`;
 // ---- data ----
 const M=[
- {n:"Ofada & Ayamase Supreme",p:"₦5,200",star:"Our signature",d:"Locally grown, unpolished ofada rice with rich beef and assorted ayamase: a green pepper stew made with bleached palm oil and locust beans. Earthy, aromatic, unmistakably Nigerian.",i:["Ofada rice","Ayamase green pepper stew","Beef & assorted meat","Bleached palm oil","Locust beans"],t:[["hot","🌶 Spicy"]],a:bowl(['check','#F2B632','#E8892B'],'#B89868',[['#4F6B2A',62,42,16,13],['#6E8F35',58,46,8,6],['#7A3B1E',66,40,5],['#5A2A14',58,50,4],['#EDE3D0',36,60,4],['#E6D8BE',40,66,3]]),c:''},
- {n:"Jollof Meatball Medley",p:"₦5,000",d:"Well-seasoned veggie meatballs over smoky, tomato-rich jollof rice. A comforting party-style classic.",i:["Smoky jollof rice","Veggie meatballs"],t:[],a:bowl(['dots','#3B2416','#E8892B'],'#E2621F',[['#6B3A1F',42,42,8],['#6B3A1F',60,48,8],['#6B3A1F',48,62,8],['#8A4B28',40,40,3],['#5DAA4A',64,62,3]]),c:'o'},
- {n:"The Wanke Royale",p:"₦5,500",d:"Slow-cooked, smoky rice and beans with caramelised plantain, a boiled egg, white spaghetti with shitto (fiery Ghanaian black pepper sauce) and a tender cut of beef.",i:["Rice & beans","Fried plantain","Boiled egg","Spaghetti","Shitto","Beef"],t:[["hot","🌶 Spicy (shitto)"],["","Contains egg"],["","Contains gluten"]],a:bowl(['stripe','#E2571C','#F2B632'],'#7A5A3C',[['#F1E6C8',38,40,10,7],['#2A1A10',38,40,3],['#F2B632',62,44,9,5],['#E8892B',60,56,9,5],['#fff',44,64,7],['#F6C62E',44,64,3.5],['#5A2A14',62,66,6,4]]),c:'r'},
- {n:"Asun Penne Blaze",p:"₦4,200",d:"Al dente penne in a smoky, pepper-forward asun-style sauce with onions and bold spices. Yoruba party grill flavour, on pasta.",i:["Penne","Asun-style pepper sauce","Onions","Spices"],t:[["hot","🌶 Spicy"],["","Contains gluten"]],a:bowl(['wave','#F2B632','#E2571C'],'#D9481A',[['#F6A55A',40,42,6,2.5],['#F6A55A',58,40,6,2.5],['#F6A55A',50,56,6,2.5],['#F6A55A',62,60,6,2.5],['#F6A55A',38,60,6,2.5],['#7A2A12',50,46,4],['#fff',60,50,3,1.5]]),c:''}];
+ {n:"Ofada & Ayamase Supreme",p:"₦5,200",star:"Our signature",d:"Locally grown, unpolished ofada rice served with rich beef and assorted ayamase sauce, a green pepper stew made with bleached palm oil and locust beans. Earthy, aromatic, and unmistakably Nigerian.",i:["Ofada rice","Ayamase green pepper stew","Beef & assorted meat","Bleached palm oil","Locust beans"],t:[["hot","🌶 Spicy"]],a:bowl(['check','#F2B632','#E8892B'],'#B89868',[['#4F6B2A',62,42,16,13],['#6E8F35',58,46,8,6],['#7A3B1E',66,40,5],['#5A2A14',58,50,4],['#EDE3D0',36,60,4],['#E6D8BE',40,66,3]]),c:''},
+ {n:"Jollof Meatball Medley",p:"₦5,000",d:"Savoury, well-seasoned veggie meatballs served over smoky, tomato-rich jollof rice. A comforting, party-style classic with bold Nigerian flavour in every bite.",i:["Smoky jollof rice","Veggie meatballs"],t:[],a:bowl(['dots','#3B2416','#E8892B'],'#E2621F',[['#6B3A1F',42,42,8],['#6B3A1F',60,48,8],['#6B3A1F',48,62,8],['#8A4B28',40,40,3],['#5DAA4A',64,62,3]]),c:'o'},
+ {n:"The Wanke Royale",p:"₦5,500",d:"A rice-and-beans dish, slow-cooked until the grains are soft and smoky. Served with a golden fried caramelised plantain, one boiled egg and a side of lightly seasoned white spaghetti with a spoonful of shitto, the fiery Ghanaian black pepper sauce, which adds a deep, smoky heat, as well as one tender cut of beef, seasoned and cooked.",i:["Rice & beans","Fried plantain","Boiled egg","Spaghetti","Shitto","Beef"],t:[["hot","🌶 Spicy (shitto)"],["","Contains egg"],["","Contains gluten"]],a:bowl(['stripe','#E2571C','#F2B632'],'#7A5A3C',[['#F1E6C8',38,40,10,7],['#2A1A10',38,40,3],['#F2B632',62,44,9,5],['#E8892B',60,56,9,5],['#fff',44,64,7],['#F6C62E',44,64,3.5],['#5A2A14',62,66,6,4]]),c:'r'},
+ {n:"Asun Penne Blaze",p:"₦4,200",d:"Al dente penne tossed in a smoky, pepper-forward asun-inspired sauce with onions and bold spices. A fiery fusion meal that brings the flavour of Yoruba party-style grilled meat to pasta.",i:["Penne","Asun-style pepper sauce","Onions","Spices"],t:[["hot","🌶 Spicy"],["","Contains gluten"]],a:bowl(['wave','#F2B632','#E2571C'],'#D9481A',[['#F6A55A',40,42,6,2.5],['#F6A55A',58,40,6,2.5],['#F6A55A',50,56,6,2.5],['#F6A55A',62,60,6,2.5],['#F6A55A',38,60,6,2.5],['#7A2A12',50,46,4],['#fff',60,50,3,1.5]]),c:''}];
 const S=[
- {n:"Chicky Dodo",p:"₦3,000",d:"Tender sautéed chicken with caramelised sweet plantain (dodo) in a lively vegetable sauce.",i:["Chicken","Plantain (dodo)","Vegetable sauce"],t:[],a:bowl(['dots','#E8892B','#FFF4E4'],'#C2481E',[['#F2B632',40,44,8,5],['#E8892B',58,58,8,5],['#C98A5A',60,42,7],['#5DAA4A',44,60,3],['#E2571C',50,50,3]]),c:'o'},
- {n:"Honey Glazed Turkey",p:"₦3,300",d:"Juicy turkey in a glossy honey glaze with a smoky, savoury finish.",i:["Turkey","Honey glaze"],t:[],a:bowl(['check','#3B2416','#6B4A33'],'#F4E2C8',[['#B0601E',46,48,14,10],['#D98A2B',50,46,7,4],['#B0601E',58,60,9,7]]),c:''},
- {n:"Fried Fish",p:"₦3,000",d:"Crisp, golden-fried fish with a lightly seasoned outside and a flaky inside.",i:["Fish"],t:[["","Contains fish"]],a:bowl(['stripe','#F2B632','#FFF4E4'],'#F4E2C8',[['#C9781E',48,50,20,8],['#E0A040',44,48,12,5],['#C9781E',70,50,5,7],['#5DAA4A',34,62,3]]),c:'r'},
- {n:"Stewed Chicken",p:"₦2,100",d:"Chicken simmered in a rich tomato-pepper stew with onions and spices.",i:["Chicken","Tomato-pepper stew","Onions"],t:[],a:bowl(['wave','#E2571C','#F2B632'],'#C2361A',[['#A85A2A',46,46,10,8],['#A85A2A',58,60,8,6],['#F6C6A0',60,42,3]]),c:''},
- {n:"Sugared Plantain",p:"₦1,000",d:"Plantain fried until caramelised outside and soft inside, with a light sugared finish.",i:["Plantain","Sugar"],t:[],a:bowl(['dots','#3B2416','#F2B632'],'#FFF4E4',[['#E8892B',40,42,8,5],['#F2B632',58,44,8,5],['#E8892B',44,58,8,5],['#F2B632',60,60,8,5]]),c:'o'}];
+ {n:"Chicky Dodo",p:"₦3,000",d:"Tender sautéed chicken and caramelised sweet plantain (dodo) sauce. A satisfying, sweet-and-savoury meal with a lively mix of veggie sauce.",i:["Chicken","Plantain (dodo)","Vegetable sauce"],t:[],a:bowl(['dots','#E8892B','#FFF4E4'],'#C2481E',[['#F2B632',40,44,8,5],['#E8892B',58,58,8,5],['#C98A5A',60,42,7],['#5DAA4A',44,60,3],['#E2571C',50,50,3]]),c:'o'},
+ {n:"Honey Glazed Turkey",p:"₦3,300",d:"Tender, juicy turkey coated in a glossy honey glaze with a subtle smoky, savoury finish. A sweet-and-savoury side that pairs beautifully with rice, pasta, or yam dishes.",i:["Turkey","Honey glaze"],t:[],a:bowl(['check','#3B2416','#6B4A33'],'#F4E2C8',[['#B0601E',46,48,14,10],['#D98A2B',50,46,7,4],['#B0601E',58,60,9,7]]),c:''},
+ {n:"Fried Fish",p:"₦3,000",d:"Crisp, golden-fried fish with a lightly seasoned exterior and moist, flaky interior.",i:["Fish"],t:[["","Contains fish"]],a:bowl(['stripe','#F2B632','#FFF4E4'],'#F4E2C8',[['#C9781E',48,50,20,8],['#E0A040',44,48,12,5],['#C9781E',70,50,5,7],['#5DAA4A',34,62,3]]),c:'r'},
+ {n:"Stewed Chicken",p:"₦2,100",d:"Succulent chicken simmered in a rich, well-seasoned tomato-pepper stew with onions and aromatic spices. Comforting, flavourful, and perfect alongside rice, ofada, yam, or plantain.",i:["Chicken","Tomato-pepper stew","Onions"],t:[],a:bowl(['wave','#E2571C','#F2B632'],'#C2361A',[['#A85A2A',46,46,10,8],['#A85A2A',58,60,8,6],['#F6C6A0',60,42,3]]),c:''},
+ {n:"Sugared Plantain",p:"₦1,000",d:"Sweet, golden plantain slices fried until caramelised outside and soft inside, with a light sugared finish. A classic sweet side that complements savoury mains beautifully.",i:["Plantain","Sugar"],t:[],a:bowl(['dots','#3B2416','#F2B632'],'#FFF4E4',[['#E8892B',40,42,8,5],['#F2B632',58,44,8,5],['#E8892B',44,58,8,5],['#F2B632',60,60,8,5]]),c:'o'}];
 const MK=[
- {n:"Mint Island",s:"Mint, lemon, lime & cucumber, light and fizzy",p:"₦2,000 / ₦2,500",d:"Cool and minty with fresh citrus and cucumber.",i:["Mint grenadine","Fresh lemon & lime","Mint leaves","Cucumber juice","Lemon-lime soda","Apple juice"],t:[["","Alcohol-free"]],a:glass(['check','#FFF4E4','#BFE3B4'],'#8FD18A',lime('#B9E36A')+leaf),c:''},
- {n:"Berry Boom",s:"Blackberry, blackcurrant & fresh citrus",p:"₦2,000 / ₦2,500",d:"Fruity berry blend with a citrus kick.",i:["Blackberry grenadine","Blackcurrant syrup","Berry juice","Fresh lemon & lime","Cucumber juice","Lemon-lime soda"],t:[["","Alcohol-free"]],a:glass(['dots','#F2B632','#E2571C'],'#8E2A5C',`<circle cx="28" cy="28" r="6" fill="#3B1240"/><circle cx="36" cy="24" r="5" fill="#5B1E60"/>`),c:'o'},
- {n:"Gin Ping",s:"Fresh ginger & pineapple. No gin, just ginger",p:"₦2,000 / ₦2,500",d:"Fresh ginger and pineapple with a brown-sugar finish. No gin, just ginger.",i:["Fresh ginger","Brown sugar syrup","Fresh lemon & lime","Pineapple juice","Cucumber juice","Pineapple soda"],t:[["","Alcohol-free"]],a:glass(['stripe','#E2571C','#E8892B'],'#F5C63C',`<path d="M24 34 l8 -18 l8 18z" fill="#F2B632" stroke="#3B2416" stroke-width="1"/><path d="M28 16 l4 -8 l4 8" fill="#5DAA4A"/>`),c:'r'},
- {n:"Blue Curaçao",s:"Bright blue, citrusy virgin mojito",p:"₦2,000 / ₦2,500",d:"Bright blue and zesty, built on a virgin mojito.",i:["Blue curaçao syrup","Virgin mojito","Fresh lemon & lime","Cucumber juice","Lemon-lime soda","Apple juice"],t:[["","Alcohol-free"]],a:glass(['wave','#FFF4E4','#F2B632'],'#2F8FD8',lime('#F2D14A')),c:''}];
+ {n:"Mint Island",s:"Mint, lemon, lime & cucumber, light and fizzy",p:"₦2,000 / ₦2,500",d:"A delightful mix of mint grenadine, freshly pressed lemon juice, freshly squeezed lime juice, infused soda base with freshly cut mint leaves, fresh cucumber juice, lemon and lime soda base and a dash of apple juice.",i:["Mint grenadine","Fresh lemon & lime","Mint leaves","Cucumber juice","Lemon-lime soda","Apple juice"],t:[["","Alcohol-free"]],a:glass(['check','#FFF4E4','#BFE3B4'],'#8FD18A',lime('#B9E36A')+leaf),c:''},
+ {n:"Berry Boom",s:"Blackberry, blackcurrant & fresh citrus",p:"₦2,000 / ₦2,500",d:"A fun blend of blackberry grenadine, blackcurrant sugar syrup, berry juice, freshly pressed lemon juice, freshly squeezed lime juice, cucumber juice, lemon and lime soda base.",i:["Blackberry grenadine","Blackcurrant syrup","Berry juice","Fresh lemon & lime","Cucumber juice","Lemon-lime soda"],t:[["","Alcohol-free"]],a:glass(['dots','#F2B632','#E2571C'],'#8E2A5C',`<circle cx="28" cy="28" r="6" fill="#3B1240"/><circle cx="36" cy="24" r="5" fill="#5B1E60"/>`),c:'o'},
+ {n:"Gin Ping",s:"Fresh ginger & pineapple. No gin, just ginger",p:"₦2,000 / ₦2,500",d:"A sensational blend of fresh ginger and brown sugar syrup, a mix of freshly squeezed lemon juice, freshly pressed lime juice, freshly cut and crushed pineapple juice, pineapple sugar syrup, cucumber juice and pineapple soda base.",i:["Fresh ginger","Brown sugar syrup","Fresh lemon & lime","Pineapple juice","Cucumber juice","Pineapple soda"],t:[["","Alcohol-free"]],a:glass(['stripe','#E2571C','#E8892B'],'#F5C63C',`<path d="M24 34 l8 -18 l8 18z" fill="#F2B632" stroke="#3B2416" stroke-width="1"/><path d="M28 16 l4 -8 l4 8" fill="#5DAA4A"/>`),c:'r'},
+ {n:"Blue Curaçao",s:"Bright blue, citrusy virgin mojito",p:"₦2,000 / ₦2,500",d:"A delightful mix of blue curaçao sugar syrup, virgin mojito, freshly pressed lemon juice, freshly pressed lime juice, cucumber juice, plain lemon and lime flavoured soda base and a dash of apple juice.",i:["Blue curaçao syrup","Virgin mojito","Fresh lemon & lime","Cucumber juice","Lemon-lime soda","Apple juice"],t:[["","Alcohol-free"]],a:glass(['wave','#FFF4E4','#F2B632'],'#2F8FD8',lime('#F2D14A')),c:''}];
 const CK=[
- {n:"The Wúràadé",s:"Vodka, apple grenadine, orange & sparkle",p:"₦4,000",d:"Fruit-forward and bubbly: smooth vodka, apple grenadine, bright citrus, berry notes and a sparkling finish.",i:["Vodka","Apple grenadine","Orange juice","Lemon-lime soda","Schnapps"],t:[["alc","Contains alcohol · 18+"]],a:glass(['check','#3B2416','#6B4A33'],'#F08A3C',lime('#F2B632')),c:'r'},
- {n:"Mákànjúọlá",s:"Vodka, pineapple, citrus & blue curaçao",p:"₦4,000",d:"Tropical and striking: vodka, juicy pineapple, bright citrus, blue curaçao and a sweet grenadine depth.",i:["Vodka","Pineapple","Citrus","Blue curaçao","Grenadine"],t:[["alc","Contains alcohol · 18+"]],a:glass(['dots','#3B2416','#E8892B'],'#3A7FC4',`<path d="M24 34 l8 -18 l8 18z" fill="#F2B632" stroke="#3B2416" stroke-width="1"/>`),c:''}];
+ {n:"The Wúràadé",s:"Vodka, apple grenadine, orange & sparkle",p:"₦4,000",d:"A vibrant, fruit-forward cocktail with a smooth vodka base, sweet apple grenadine, bright citrus, berry notes, and a crisp sparkling finish. The combination of vodka, grenadine, orange juice, lemon-lime soda, and schnapps creates a sweet-tart, bubbly profile.",i:["Vodka","Apple grenadine","Orange juice","Lemon-lime soda","Schnapps"],t:[["alc","Contains alcohol · 18+"]],a:glass(['check','#3B2416','#6B4A33'],'#F08A3C',lime('#F2B632')),c:'r'},
+ {n:"Mákànjúọlá",s:"Vodka, pineapple, citrus & blue curaçao",p:"₦4,000",d:"A striking tropical cocktail with a smooth vodka base, juicy pineapple, and bright citrus. Blue curaçao adds a vivid colour and subtle orange-liqueur note, while grenadine brings a sweet berry-like depth.",i:["Vodka","Pineapple","Citrus","Blue curaçao","Grenadine"],t:[["alc","Contains alcohol · 18+"]],a:glass(['dots','#3B2416','#E8892B'],'#3A7FC4',`<path d="M24 34 l8 -18 l8 18z" fill="#F2B632" stroke="#3B2416" stroke-width="1"/>`),c:''}];
 const SN=[
- {n:"Baba Dudu",s:"Chewy, dark coconut caramel strings",p:"",d:"Rich, chewy coconut caramel strings slow-cooked to dark, glossy perfection. Pure playground nostalgia.",i:["Coconut","Caramel"],t:[],a:sweets(['dots','#E2571C','#F2B632'],[30,44,58,72].map((x,k)=>`<rect x="${x-6}" y="${30+(k%2)*6}" width="10" height="34" rx="5" fill="#3B1E10"/>`).join('')),c:''},
- {n:"Alewa / Balewa",s:"Creamy, melt-in-your-mouth milk candy",p:"",d:"Classic melt-in-your-mouth Nigerian milk candy. Sweet, velvety and comforting.",i:["Milk","Sugar"],t:[["","Contains milk"]],a:sweets(['stripe','#F2B632','#FFF4E4'],[[32,38],[50,36],[68,40],[38,58],[58,60]].map(([x,y])=>`<rect x="${x-8}" y="${y-6}" width="16" height="12" rx="3" fill="#FFFDF5" stroke="#D9C7A8"/>`).join('')),c:'o'},
- {n:"Coconut sugar",s:"Crunchy, caramelised coconut flakes",p:"",d:"Crunchy, caramelised coconut flakes with deep golden sweetness. A crisp tropical throwback.",i:["Coconut","Sugar"],t:[],a:sweets(['check','#E8892B','#F2B632'],[[34,40],[52,36],[66,46],[40,60],[58,62],[48,50]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="8" ry="5" fill="#C9852E" transform="rotate(${x} ${x} ${y})"/>`).join('')),c:'r'}];
+ {n:"Baba Dudu",s:"Chewy, dark coconut caramel strings",p:"",d:"Rich, chewy coconut caramel strings slow-cooked to dark, glossy perfection. Every sweet pull brings back pure playground nostalgia in one timeless bite.",i:["Coconut","Caramel"],t:[],a:sweets(['dots','#E2571C','#F2B632'],[30,44,58,72].map((x,k)=>`<rect x="${x-6}" y="${30+(k%2)*6}" width="10" height="34" rx="5" fill="#3B1E10"/>`).join('')),c:''},
+ {n:"Alewa / Balewa",s:"Creamy, melt-in-your-mouth milk candy",p:"",d:"Classic, melt-in-your-mouth Nigerian milk candy crafted for the ultimate creamy crunch. Sweet, velvety, and effortlessly comforting from the very first taste.",i:["Milk","Sugar"],t:[["","Contains milk"]],a:sweets(['stripe','#F2B632','#FFF4E4'],[[32,38],[50,36],[68,40],[38,58],[58,60]].map(([x,y])=>`<rect x="${x-8}" y="${y-6}" width="16" height="12" rx="3" fill="#FFFDF5" stroke="#D9C7A8"/>`).join('')),c:'o'},
+ {n:"Coconut sugar",s:"Crunchy, caramelised coconut flakes",p:"",d:"Crunchy, caramelised coconut flakes infused with deep, golden sweetness. A crisp, tropical throwback treat bursting with rich roasted flavour.",i:["Coconut","Sugar"],t:[],a:sweets(['check','#E8892B','#F2B632'],[[34,40],[52,36],[66,46],[40,60],[58,62],[48,50]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="8" ry="5" fill="#C9852E" transform="rotate(${x} ${x} ${y})"/>`).join('')),c:'r'}];
 const all=[];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const card=x=>{const k=all.push(x)-1;const b=[x.star?`<span class="badge st">★ ${esc(x.star)}</span>`:'',x.t.some(t=>t[0]==='hot')?'<span class="badge">🌶 Spicy</span>':'',x.t.some(t=>t[0]==='alc')?'<span class="badge">18+</span>':''].join('');return `<button class="card ${x.c}" data-k="${k}" aria-label="${esc(x.n)}, see details"><div class="nm cond">${esc(x.n)}</div>${x.s?`<div class="ds">${esc(x.s)}</div>`:''}${b?`<div class="bd">${b}</div>`:''}<div class="pc"><span>${esc(x.p.split(' / ')[0])}</span><i>Details</i></div></button>`};
@@ -251,7 +290,7 @@ function applySold(){document.querySelectorAll('.card').forEach(c=>{const x=all[
 async function loadSold(){if(!SHEET)return;try{const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET}/gviz/tq?tqx=out:csv&_=${Date.now()}`);if(!r.ok)return;const rows=csv(await r.text()).slice(1);sold=new Set(rows.filter(r=>/^(yes|y|x|true|sold|sold out)$/i.test(r[2]||'')).map(r=>r[0].toLowerCase()));applySold()}catch(e){}}
 loadSold();setInterval(loadSold,60000);
 const isSold=x=>sold.has(x.n.toLowerCase());
-function updWA(t){const nm=(document.getElementById('cn').value||'').trim();const lines=ord.map(o=>`- ${o.n}: ${fmt(o.v)}`).join('\n');const msg=`Hi Chef Eunice! New order${nm?' from '+nm:''}:\n${lines}\nTotal: ${fmt(t)}\nI'll send my transfer screenshot here.`;document.getElementById('wal').href=`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`}
+
 // ---- my order ----
 const num=p=>+String(p).replace(/[^\d]/g,'')||0;
 const fmt=n=>'₦'+n.toLocaleString('en-NG');
@@ -259,15 +298,29 @@ let ord=[];try{ord=JSON.parse(localStorage.getItem('oa-order')||'[]')}catch(e){}
 const save=()=>{try{localStorage.setItem('oa-order',JSON.stringify(ord))}catch(e){}};
 const opts=x=>{if(!x.p)return[];const ps=x.p.split(' / ');return ps.length>1?[['Pouch',num(ps[0])],['Bottle',num(ps[1])]]:[['',num(ps[0])]]};
 function renderAdd(x){const a=document.getElementById('sa');if(isSold(x)){a.innerHTML='<button disabled class="soldbtn">Sold out for today</button>';return}const o=opts(x);a.innerHTML=o.map(([l,v],j)=>`<button data-j="${j}">Add${l?' '+l.toLowerCase():''} · ${fmt(v)}</button>`).join('');a.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const [l,v]=o[+b.dataset.j];ord.push({n:x.n+(l?` (${l})`:''),v});save();draw();b.textContent='Added ✓';b.classList.add('ok');setTimeout(close,500)}))}
-function draw(){const t=ord.reduce((a,b)=>a+b.v,0);updWA(t);document.getElementById('wa').classList.toggle('show',ord.length>0);document.getElementById('bt').textContent=fmt(t);document.getElementById('tt').textContent=fmt(t);document.getElementById('tc').dataset.v=String(t);
- document.getElementById('bar').classList.toggle('show',ord.length>0);document.getElementById('tot').classList.toggle('show',ord.length>0);
- document.getElementById('ol').innerHTML=ord.map((o,i)=>`<li><span>${esc(o.n)}</span><span>${fmt(o.v)} <button data-r="${i}" aria-label="Remove ${esc(o.n)}">−</button></span></li>`).join('');
- document.querySelectorAll('[data-r]').forEach(b=>b.addEventListener('click',()=>{ord.splice(+b.dataset.r,1);save();draw()}));
- document.querySelectorAll('.card').forEach(c=>{const nm=all[+c.dataset.k].n;const q=ord.filter(o=>o.n.startsWith(nm)).length;const pc=c.querySelector('.pc span');pc.querySelector('.qty')?.remove();if(q)pc.insertAdjacentHTML('beforeend',`<span class="qty">×${q}</span>`)})}
-document.getElementById('btog').addEventListener('click',e=>{const f=document.getElementById('bar').classList.toggle('full');e.target.textContent=f?'Hide':'See list'});
-document.getElementById('bgo').addEventListener('click',()=>{document.getElementById('bar').classList.remove('full');document.getElementById('pay').scrollIntoView();setTimeout(()=>document.getElementById('cn').focus({preventScroll:true}),500)});
-document.getElementById('tc').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(b.dataset.v);b.textContent='Copied!'}catch(err){b.textContent='Copy failed'}setTimeout(()=>b.textContent='Copy',1800)});
+let code='';try{code=localStorage.getItem('oa-code')||''}catch(e){}
+const newCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ';code=A[Math.floor(Math.random()*A.length)]+(10+Math.floor(Math.random()*90));try{localStorage.setItem('oa-code',code)}catch(e){}};
+const groups=()=>{const m=new Map();ord.forEach(o=>{const g=m.get(o.n)||{n:o.n,v:o.v,q:0};g.q++;m.set(o.n,g)});return[...m.values()]};
+function updWA(t){const nm=(document.getElementById('cn').value||'').trim();const items=groups().map(g=>`${g.q}× ${g.n} ${fmt(g.v*g.q)}`).join('\n');
+ const msg=`🧾 *Order #${code}*\n*Name:* ${nm||'-'}\n\n${items}\n\n*Total: ${fmt(t)}*\nScreenshot of payment attached 👇🏾`;
+ document.getElementById('wal').href=`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`}
+function draw(){
+ if(ord.length&&!code)newCode();if(!ord.length&&code){code='';try{localStorage.removeItem('oa-code')}catch(e){}}
+ const t=ord.reduce((a,b)=>a+b.v,0),g=groups(),n=ord.length;
+ document.getElementById('bt').textContent=fmt(t);document.getElementById('bn').textContent=`${n} item${n===1?'':'s'}`;
+ document.getElementById('bar').classList.toggle('show',n>0);
+ document.getElementById('co-empty').hidden=n>0;document.getElementById('co-steps').hidden=!n;
+ document.getElementById('oc').textContent='#'+code;
+ document.getElementById('ol').innerHTML=g.map(o=>`<li><span class="q"><button data-m="${esc(o.n)}" aria-label="One less ${esc(o.n)}">−</button><b>${o.q}</b><button data-p="${esc(o.n)}" aria-label="One more ${esc(o.n)}">+</button></span><span class="on">${esc(o.n)}</span><span class="ov">${fmt(o.v*o.q)}</span></li>`).join('');
+ document.getElementById('ot').textContent=fmt(t);document.getElementById('tt').textContent=fmt(t);document.getElementById('tc').dataset.v=String(t);
+ document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{const i=ord.findIndex(o=>o.n===b.dataset.m);if(i>-1)ord.splice(i,1);save();draw()}));
+ document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{const o=ord.find(o=>o.n===b.dataset.p);if(o)ord.push({...o});save();draw()}));
+ updWA(t);
+ document.querySelectorAll('.card').forEach(c=>{const nm=all[+c.dataset.k].n;const q=ord.filter(o=>o.n===nm||o.n.startsWith(nm+' (')).length;const pc=c.querySelector('.pc span');pc.querySelector('.qty')?.remove();if(q)pc.insertAdjacentHTML('beforeend',`<span class="qty">×${q}</span>`)})}
+document.getElementById('bgo').addEventListener('click',()=>{document.getElementById('pay').scrollIntoView()});
+document.getElementById('tc').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(b.dataset.v);b.textContent='Copied!'}catch(err){b.textContent='Copy failed'}setTimeout(()=>b.textContent='Copy amount',1800)});
 document.getElementById('cn').addEventListener('input',()=>updWA(ord.reduce((a,b)=>a+b.v,0)));
+document.getElementById('clr').addEventListener('click',()=>{ord=[];save();draw()});
 draw();
 // ---- chef's pick ----
 const notes=["Trust me on this one.","This is the one I'd have.","Good choice. Well, my choice.","You won't regret it."];
