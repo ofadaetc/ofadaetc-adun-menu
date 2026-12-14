@@ -122,7 +122,8 @@ section.list{padding:22px 14px 4px}
 .stp b{display:block;font-family:"Bagel Fat One";font-weight:400;font-size:22px;color:var(--mus)}
 </style>
 <section id="pay">
-  <h2 class="disp">Pay by transfer</h2>
+  <h2 class="disp">Order &amp; pay</h2>
+  <div class="wa" id="wa"><label for="cn">Your name (so we can call you)</label><input id="cn" autocomplete="given-name" placeholder="e.g. Tolu"><a id="wal" class="wab" target="_blank" rel="noopener">Send my order on WhatsApp</a><p>Then send your transfer screenshot in the same chat.</p></div>
   <div class="tot" id="tot"><div><small style="display:block;font-size:13px">Your total to transfer</small><b id="tt">₦0</b></div><button id="tc">Copy</button></div>
   <div class="acct">
     <div class="row"><div><small>Bank</small><b>Bank name</b></div></div>
@@ -130,7 +131,7 @@ section.list{padding:22px 14px 4px}
     <div class="row"><div><small>Account number</small><b>0000000000</b></div><button data-c="0000000000">Copy</button></div>
   </div>
   <p class="fill">Placeholder details, to be replaced with her real account.</p>
-  <div class="stp"><div><b>1</b>Pick your order</div><div><b>2</b>Transfer the total</div><div><b>3</b>Show your screen</div></div>
+  <div class="stp"><div><b>1</b>Send your order on WhatsApp</div><div><b>2</b>Transfer the total</div><div><b>3</b>Send the screenshot</div></div>
 </section>
 
 <style>
@@ -161,6 +162,17 @@ section.list{padding:22px 14px 4px}
 .combo div:nth-child(1){background:var(--mus)}.combo div:nth-child(2){background:#FBD0B4}
 .combo small{font-size:12px;font-weight:700;color:var(--mut)}.combo b{font-size:17px;font-weight:400;line-height:1.1}.combo span{font-weight:700}
 .add button.again{flex:0 0 auto;background:#fff;color:var(--br);border:2px solid var(--br)}
+.card.so{opacity:.55;filter:grayscale(.6)}
+.badge.out{background:#fff;color:var(--br);border:2px solid var(--br)}
+.add button.soldbtn{background:var(--sand);color:var(--mut);cursor:default}
+.wa{display:none;background:#fff;color:var(--br);margin-top:14px;padding:14px 16px;border:2px solid var(--br)}
+.wa.show{display:block}
+.wa label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+.wa input{width:100%;font:16px "DM Sans";min-height:46px;padding:0 12px;border:2px solid var(--br);margin-bottom:10px}
+.wa input:focus-visible{outline:3px solid var(--hot)}
+.wab{display:grid;place-items:center;min-height:52px;background:#1F8A4C;color:#fff;font-weight:700;text-decoration:none;font-size:16px}
+.wab:focus-visible{outline:3px solid var(--br);outline-offset:2px}
+.wa p{font-size:13px;margin:8px 0 0;color:var(--mut)}
 .tg .hot{background:var(--hot);color:#fff}.tg .alc{background:var(--br);color:var(--cr)}
 </style>
 <style>
@@ -179,7 +191,7 @@ section.list{padding:22px 14px 4px}
 .tot button{font:700 15px "DM Sans";min-height:44px;padding:0 16px;border:0;border-radius:0;background:var(--br);color:var(--cr);cursor:pointer}
 main{padding-bottom:10px}
 </style>
-<div class="bar" id="bar" aria-live="polite"><div class="r1"><b>My order<span id="bt">₦0</span></b><button class="tog" id="btog">See list</button><button class="go" id="bgo">Pay</button></div><ul class="ol" id="ol"></ul></div>
+<div class="bar" id="bar" aria-live="polite"><div class="r1"><b>My order<span id="bt">₦0</span></b><button class="tog" id="btog">See list</button><button class="go" id="bgo">Order &amp; pay</button></div><ul class="ol" id="ol"></ul></div>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="st"><button class="x" id="x" aria-label="Close">×</button><div class="sb"><div class="t"><h3 class="cond" id="st"></h3><span class="p" id="sP"></span></div><p id="sd"></p><div class="lab">What's in it</div><div class="ing" id="si"></div><div class="tg" id="sg"></div><div class="add" id="sa"></div><p class="pk" id="pk" hidden></p></div></div>
 
@@ -230,28 +242,40 @@ const app=document.body,sh=document.getElementById('sheet');let last=null;
 const open=x=>{document.querySelector('.sb .lab').textContent="What's in it";document.getElementById('st').textContent=x.n;const P=document.getElementById('sP');P.textContent=x.p;P.hidden=!x.p;document.getElementById('sd').textContent=x.d;document.getElementById('si').innerHTML=x.i.map(i=>`<span>${esc(i)}</span>`).join('');document.getElementById('sg').innerHTML=x.t.map(([c,l])=>`<span class="${c}">${esc(l)}</span>`).join('');renderAdd(x);document.getElementById('pk').hidden=!x._pick;if(x._pick)document.getElementById('pk').textContent=x._pick;app.classList.add('open');sh.scrollTop=0;document.getElementById('x').focus()};
 const close=()=>{app.classList.remove('open');if(last)last.focus()};
 document.querySelectorAll('.card').forEach(b=>b.addEventListener('click',()=>{last=b;const x=all[+b.dataset.k];x._pick='';open(x)}));
+// ---- settings: fill these two in ----
+const WA="2340000000000";   // Chef Eunice's WhatsApp number, country code first, no + or spaces
+const SHEET="";             // Google Sheet ID for the sold-out switch
+// ---- sold out ----
+let sold=new Set();
+const csv=t=>t.trim().split(/\r?\n/).map(l=>(l.match(/("([^"]|"")*"|[^,]*)(,|$)/g)||[]).map(c=>c.replace(/,$/,'').replace(/^"|"$/g,'').replace(/""/g,'"').trim()));
+function applySold(){document.querySelectorAll('.card').forEach(c=>{const x=all[+c.dataset.k];const so=sold.has(x.n.toLowerCase());c.classList.toggle('so',so);c.querySelector('.sob')?.remove();if(so)c.querySelector('.nm').insertAdjacentHTML('afterend','<div class="bd sob"><span class="badge out">Sold out</span></div>')})}
+async function loadSold(){if(!SHEET)return;try{const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET}/gviz/tq?tqx=out:csv&_=${Date.now()}`);if(!r.ok)return;const rows=csv(await r.text()).slice(1);sold=new Set(rows.filter(r=>/^(yes|y|x|true|sold|sold out)$/i.test(r[2]||'')).map(r=>r[0].toLowerCase()));applySold()}catch(e){}}
+loadSold();setInterval(loadSold,60000);
+const isSold=x=>sold.has(x.n.toLowerCase());
+function updWA(t){const nm=(document.getElementById('cn').value||'').trim();const lines=ord.map(o=>`- ${o.n}: ${fmt(o.v)}`).join('\n');const msg=`Hi Chef Eunice! New order${nm?' from '+nm:''}:\n${lines}\nTotal: ${fmt(t)}\nI'll send my transfer screenshot here.`;document.getElementById('wal').href=`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`}
 // ---- my order ----
 const num=p=>+String(p).replace(/[^\d]/g,'')||0;
 const fmt=n=>'₦'+n.toLocaleString('en-NG');
 let ord=[];try{ord=JSON.parse(localStorage.getItem('oa-order')||'[]')}catch(e){}
 const save=()=>{try{localStorage.setItem('oa-order',JSON.stringify(ord))}catch(e){}};
 const opts=x=>{if(!x.p)return[];const ps=x.p.split(' / ');return ps.length>1?[['Pouch',num(ps[0])],['Bottle',num(ps[1])]]:[['',num(ps[0])]]};
-function renderAdd(x){const a=document.getElementById('sa');const o=opts(x);a.innerHTML=o.map(([l,v],j)=>`<button data-j="${j}">Add${l?' '+l.toLowerCase():''} · ${fmt(v)}</button>`).join('');a.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const [l,v]=o[+b.dataset.j];ord.push({n:x.n+(l?` (${l})`:''),v});save();draw();b.textContent='Added ✓';b.classList.add('ok');setTimeout(close,500)}))}
-function draw(){const t=ord.reduce((a,b)=>a+b.v,0);document.getElementById('bt').textContent=fmt(t);document.getElementById('tt').textContent=fmt(t);document.getElementById('tc').dataset.v=String(t);
+function renderAdd(x){const a=document.getElementById('sa');if(isSold(x)){a.innerHTML='<button disabled class="soldbtn">Sold out for today</button>';return}const o=opts(x);a.innerHTML=o.map(([l,v],j)=>`<button data-j="${j}">Add${l?' '+l.toLowerCase():''} · ${fmt(v)}</button>`).join('');a.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const [l,v]=o[+b.dataset.j];ord.push({n:x.n+(l?` (${l})`:''),v});save();draw();b.textContent='Added ✓';b.classList.add('ok');setTimeout(close,500)}))}
+function draw(){const t=ord.reduce((a,b)=>a+b.v,0);updWA(t);document.getElementById('wa').classList.toggle('show',ord.length>0);document.getElementById('bt').textContent=fmt(t);document.getElementById('tt').textContent=fmt(t);document.getElementById('tc').dataset.v=String(t);
  document.getElementById('bar').classList.toggle('show',ord.length>0);document.getElementById('tot').classList.toggle('show',ord.length>0);
  document.getElementById('ol').innerHTML=ord.map((o,i)=>`<li><span>${esc(o.n)}</span><span>${fmt(o.v)} <button data-r="${i}" aria-label="Remove ${esc(o.n)}">−</button></span></li>`).join('');
  document.querySelectorAll('[data-r]').forEach(b=>b.addEventListener('click',()=>{ord.splice(+b.dataset.r,1);save();draw()}));
  document.querySelectorAll('.card').forEach(c=>{const nm=all[+c.dataset.k].n;const q=ord.filter(o=>o.n.startsWith(nm)).length;const pc=c.querySelector('.pc span');pc.querySelector('.qty')?.remove();if(q)pc.insertAdjacentHTML('beforeend',`<span class="qty">×${q}</span>`)})}
 document.getElementById('btog').addEventListener('click',e=>{const f=document.getElementById('bar').classList.toggle('full');e.target.textContent=f?'Hide':'See list'});
-document.getElementById('bgo').addEventListener('click',()=>{document.getElementById('bar').classList.remove('full');document.getElementById('pay').scrollIntoView()});
+document.getElementById('bgo').addEventListener('click',()=>{document.getElementById('bar').classList.remove('full');document.getElementById('pay').scrollIntoView();setTimeout(()=>document.getElementById('cn').focus({preventScroll:true}),500)});
 document.getElementById('tc').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(b.dataset.v);b.textContent='Copied!'}catch(err){b.textContent='Copy failed'}setTimeout(()=>b.textContent='Copy',1800)});
+document.getElementById('cn').addEventListener('input',()=>updWA(ord.reduce((a,b)=>a+b.v,0)));
 draw();
 // ---- chef's pick ----
 const notes=["Trust me on this one.","This is the one I'd have.","Good choice. Well, my choice.","You won't regret it."];
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const lab=document.querySelector('.sb .lab');
 function openPick(){
- const m=rnd(M),sd=rnd(S),d=rnd(MK);
+ const av=a=>{const f=a.filter(x=>!isSold(x));return f.length?f:a};const m=rnd(av(M)),sd=rnd(av(S)),d=rnd(av(MK));
  const items=[['Main',m.n,num(m.p)],['Side',sd.n,num(sd.p)],['Drink',d.n+' (Pouch)',num(d.p.split(' / ')[0])]];
  const tot=items.reduce((a,b)=>a+b[2],0);
  document.getElementById('st').textContent="Chef's pick for you";
