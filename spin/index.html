@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Follow &amp; Spin · Ofada Etc. × Àdùn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bagel+Fat+One&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--hot:#E2571C;--or:#E8892B;--mus:#F2B632;--br:#3B2416;--cr:#FFF4E4;--sand:#F4E2C8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sand);color:var(--br);font:16px/1.5 "DM Sans",system-ui,sans-serif}
+.app{max-width:440px;margin:0 auto;background:#fff;min-height:100vh}
+header{background:var(--hot);color:var(--cr);text-align:center;padding:30px 20px 26px}
+header h1{font:400 56px/1 "Bagel Fat One",system-ui;margin:0;text-shadow:3px 3px 0 var(--br)}
+header p{margin:10px 0 0;font-weight:700}
+main{padding:22px 18px 30px}
+.step{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;margin-bottom:14px}
+.n{width:44px;height:44px;background:var(--mus);display:grid;place-items:center;font:400 22px "Bagel Fat One"}
+.step.ok .n{background:#1F8A4C;color:#fff}
+a.btn{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px;padding:0 16px;border:3px solid var(--br);text-decoration:none;color:var(--br);font-weight:700;font-size:17px;background:#fff}
+a.btn span{font-size:13px;font-weight:500;color:#7a5a45}
+a.btn:focus-visible,button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.step.ok a.btn{background:var(--cr)}
+.step.ok a.btn span{color:#1F8A4C;font-weight:700}
+#done{width:100%;min-height:60px;margin-top:10px;border:0;background:var(--br);color:var(--cr);font:400 22px "Bagel Fat One";cursor:pointer}
+#done:disabled{opacity:.35;cursor:default}
+.hint{font-size:13px;color:#7a5a45;text-align:center;margin:10px 0 0}
+#pass{display:none;text-align:center}
+#pass.show{display:block}
+.ticket{background:var(--mus);border:4px solid var(--br);padding:26px 18px;margin-top:6px;position:relative}
+.ticket h2{font:400 46px/1 "Bagel Fat One";margin:0;color:var(--hot);text-shadow:2px 2px 0 var(--br)}
+.ticket p{margin:10px 0 0;font-weight:700;font-size:18px}
+.code{display:inline-block;margin-top:16px;background:var(--br);color:var(--mus);font:400 40px "Anton";letter-spacing:6px;padding:6px 20px}
+.time{font-size:13px;margin-top:10px;font-weight:500}
+.wheel{width:120px;height:120px;margin:0 auto 14px;border-radius:50%;border:6px solid var(--br);background:conic-gradient(var(--hot) 0 45deg,var(--cr) 0 90deg,var(--or) 0 135deg,var(--cr) 0 180deg,var(--hot) 0 225deg,var(--cr) 0 270deg,var(--br) 0 315deg,var(--cr) 0);animation:sp 3s cubic-bezier(.2,.7,.2,1) both}
+@keyframes sp{from{transform:rotate(0)}to{transform:rotate(1440deg)}}
+@media (prefers-reduced-motion:reduce){.wheel{animation:none}}
+footer{text-align:center;font-size:13px;color:#7a5a45;padding:0 18px 26px}
+</style></head><body><div class="app">
+<header><h1>Follow &amp; Spin</h1><p>Follow us, then spin the wheel for a prize</p></header>
+<main>
+ <div id="steps">
+  <div class="step" id="s1"><div class="n">1</div><a class="btn" id="ig" target="_blank" rel="noopener">Follow on Instagram <span>Tap to open</span></a></div>
+  <div class="step" id="s2"><div class="n">2</div><a class="btn" id="tt" target="_blank" rel="noopener">Follow on TikTok <span>Tap to open</span></a></div>
+  <button id="done" disabled>Done, let me spin!</button>
+  <p class="hint" id="hint">Tap both, follow, then come back here.</p>
+ </div>
+ <div id="pass" aria-live="polite">
+  <div class="ticket">
+   <div class="wheel" aria-hidden="true"></div>
+   <h2>You're in!</h2>
+   <p>Show this screen to our team and spin the wheel.</p>
+   <div class="code" id="code"></div>
+   <div class="time" id="time"></div>
+  </div>
+  <p class="hint">Thank you for following Ofada Etc. × Àdùn 🧡</p>
+ </div>
+</main>
+<footer>Ofada Etc. × Àdùn</footer>
+</div>
+<script>
+{
+// ---- settings: put her real handles here ----
+const IG="ofadaetc";      // Instagram username, no @
+const TT="ofadaetc";      // TikTok username, no @
+document.getElementById('ig').href="https://www.instagram.com/"+IG+"/";
+document.getElementById('tt').href="https://www.tiktok.com/@"+TT;
+const seen={ig:false,tt:false};
+const upd=()=>{const ok=seen.ig&&seen.tt;document.getElementById('done').disabled=!ok;document.getElementById('hint').textContent=ok?"Followed? Tap Done.":"Tap both, follow, then come back here."};
+[['ig','s1'],['tt','s2']].forEach(([k,s])=>document.getElementById(k).addEventListener('click',()=>{seen[k]=true;const st=document.getElementById(s);st.classList.add('ok');st.querySelector('.n').textContent='✓';st.querySelector('span').textContent='Opened';upd()}));
+document.getElementById('done').addEventListener('click',()=>{
+ const A='ABCDEFGHJKLMNPQRSTUVWXYZ';const code=A[Math.floor(Math.random()*24)]+A[Math.floor(Math.random()*24)]+(10+Math.floor(Math.random()*90));
+ const now=new Date();
+ document.getElementById('code').textContent=code;
+ document.getElementById('time').textContent=now.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' · '+now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+ document.getElementById('steps').hidden=true;document.getElementById('pass').classList.add('show');window.scrollTo(0,0);
+});
+}
+</script>
+</body></html>
