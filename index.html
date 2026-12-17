@@ -83,6 +83,16 @@ section.list{padding:22px 14px 4px}
 .hi .sig{font-family:Sacramento,cursive;font-size:36px;color:var(--hot);line-height:1}
 .sig .blank{font-family:"DM Sans";font-size:15px}
 </style>
+<style>
+.spinb{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;margin:16px 14px 0;padding:14px 16px;background:var(--mus);border:3px solid var(--br);color:var(--br);text-decoration:none}
+.spinb:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.spinb .wh{width:64px;height:64px;border-radius:50%;border:4px solid var(--br);background:conic-gradient(var(--hot) 0 45deg,var(--cr) 0 90deg,var(--or) 0 135deg,var(--cr) 0 180deg,var(--hot) 0 225deg,var(--cr) 0 270deg,var(--br) 0 315deg,var(--cr) 0);animation:wsp 6s linear infinite}
+@keyframes wsp{to{transform:rotate(360deg)}}
+.spinb b{display:block;font-family:"Bagel Fat One";font-weight:400;font-size:21px;line-height:1.1}
+.spinb small{display:block;font-size:14px;margin-top:3px}
+.spinb i{font-style:normal;font-size:26px;font-weight:700}
+</style>
+<a class="spinb" href="https://ofadaetc.github.io/ofadaetc-adun-menu/spin/"><span class="wh" aria-hidden="true"></span><span><b>Follow us &amp; spin the wheel</b><small>Win a free drink, toppings &amp; more</small></span><i aria-hidden="true">→</i></a>
 <div class="hi"><p><b>Hi, thanks for stopping by!</b> Can't decide? Ask me what's good today, or <button id="pick" class="pickl">let me pick for you →</button></p><div class="sig">— Chef Eunice</div></div>
 <main>
 <section class="list" id="food">
