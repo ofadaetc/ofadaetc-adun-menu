@@ -41,12 +41,12 @@ header p{margin:2px 0 0;font-weight:700}
 </header>
 
 <style>
-nav{position:sticky;top:0;z-index:5;background:#fff;padding:10px 12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;border-bottom:3px solid var(--br)}
+nav{position:sticky;top:0;z-index:5;background:#fff;padding:10px 12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border-bottom:3px solid var(--br)}
 nav a{display:grid;place-items:center;min-height:44px;border:2px solid var(--br);border-radius:0;color:var(--br);text-decoration:none;font-weight:700;font-size:15px;background:#fff}
 nav a.on{background:var(--br);color:var(--cr)}
 nav a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 </style>
-<nav><a href="#food">Food</a><a href="#drinks">Drinks</a><a href="#snacks">Snacks</a><a href="#pay">Order</a></nav>
+<nav><a href="#food">Food</a><a href="#drinks">Drinks</a><a href="#snacks">Snacks</a></nav>
 
 <style>
 section.list{padding:22px 14px 4px}
@@ -155,31 +155,8 @@ section.list{padding:22px 14px 4px}
 .stp div{flex:1;background:#ffffff14;border-radius:0;padding:10px;font-size:14px}
 .stp b{display:block;font-family:"Bagel Fat One";font-weight:400;font-size:22px;color:var(--mus)}
 </style>
-<section id="pay">
-  <h2 class="disp">Your order</h2>
-  <div id="co-empty" class="empty">Nothing here yet. Tap <b>Add</b> on any dish or drink and it will show up here.</div>
-  <div id="co-steps" hidden>
-    <ol class="flow">
-      <li><div class="sn">1</div><div class="sc"><h3>Check your order <span class="oc" id="oc"></span></h3>
-        <ul class="ol" id="ol"></ul>
-        <div class="otot"><span>Total</span><b id="ot">₦0</b></div>
-        <button class="clr" id="clr">Clear order</button>
-        <label for="cn">Your name, so we can call you</label><input id="cn" autocomplete="given-name" placeholder="e.g. Tolu"></div></li>
-      <li><div class="sn">2</div><div class="sc"><h3>Transfer <span id="tt">₦0</span></h3>
-        <button class="cpa" id="tc" data-v="0">Copy amount</button>
-        <div class="acct">
-          <div class="row"><div><small>Bank</small><b>Bank name</b></div></div>
-          <div class="row"><div><small>Account name</small><b>Account name</b></div><button data-c="Account name">Copy</button></div>
-          <div class="row"><div><small>Account number</small><b>0000000000</b></div><button data-c="0000000000">Copy</button></div>
-        </div>
-        <p class="tip">Take a screenshot once your transfer goes through.</p></div></li>
-      <li><div class="sn">3</div><div class="sc"><h3>Send it to Chef Eunice</h3>
-        <p class="tip">Your order is already typed out. Attach your payment screenshot and hit send.</p>
-        <a id="wal" class="wab" target="_blank" rel="noopener">Send order on WhatsApp</a>
-        <p class="tip">Show your order number at the counter to collect.</p></div></li>
-    </ol>
-  </div>
-</section>
+<style>.ig{display:block;margin:26px 14px 0;padding:22px 18px;background:var(--br);color:var(--cr);text-align:center;text-decoration:none}.ig b{display:block;font-family:"Bagel Fat One";font-weight:400;font-size:26px;color:var(--mus)}.ig:focus-visible{outline:3px solid var(--hot);outline-offset:2px}</style>
+<a class="ig" href="https://www.instagram.com/ofadaetc/" target="_blank" rel="noopener"><b>@ofadaetc</b>Follow us on Instagram for menus, events &amp; catering</a>
 
 <style>
 .scrim{position:fixed;inset:0;background:#3b241699;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
@@ -239,7 +216,6 @@ section.list{padding:22px 14px 4px}
 .tot button{font:700 15px "DM Sans";min-height:44px;padding:0 16px;border:0;border-radius:0;background:var(--br);color:var(--cr);cursor:pointer}
 main{padding-bottom:10px}
 </style>
-<div class="bar" id="bar" aria-live="polite"><div class="r1"><b><span id="bn">0 items</span><span id="bt">₦0</span></b><button class="go" id="bgo">Checkout →</button></div></div>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="st"><button class="x" id="x" aria-label="Close">×</button><div class="sb"><div class="t"><h3 class="cond" id="st"></h3><span class="p" id="sP"></span></div><p id="sd"></p><div class="lab">What's in it</div><div class="ing" id="si"></div><div class="tg" id="sg"></div><div class="add" id="sa"></div><p class="pk" id="pk" hidden></p></div></div>
 
@@ -301,37 +277,10 @@ async function loadSold(){if(!SHEET)return;try{const r=await fetch(`https://docs
 loadSold();setInterval(loadSold,60000);
 const isSold=x=>sold.has(x.n.toLowerCase());
 
-// ---- my order ----
+// ---- display only ----
 const num=p=>+String(p).replace(/[^\d]/g,'')||0;
 const fmt=n=>'₦'+n.toLocaleString('en-NG');
-let ord=[];try{ord=JSON.parse(localStorage.getItem('oa-order')||'[]')}catch(e){}
-const save=()=>{try{localStorage.setItem('oa-order',JSON.stringify(ord))}catch(e){}};
-const opts=x=>{if(!x.p)return[];const ps=x.p.split(' / ');return ps.length>1?[['Pouch',num(ps[0])],['Bottle',num(ps[1])]]:[['',num(ps[0])]]};
-function renderAdd(x){const a=document.getElementById('sa');if(isSold(x)){a.innerHTML='<button disabled class="soldbtn">Sold out for today</button>';return}const o=opts(x);a.innerHTML=o.map(([l,v],j)=>`<button data-j="${j}">Add${l?' '+l.toLowerCase():''} · ${fmt(v)}</button>`).join('');a.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const [l,v]=o[+b.dataset.j];ord.push({n:x.n+(l?` (${l})`:''),v});save();draw();b.textContent='Added ✓';b.classList.add('ok');setTimeout(close,500)}))}
-let code='';try{code=localStorage.getItem('oa-code')||''}catch(e){}
-const newCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ';code=A[Math.floor(Math.random()*A.length)]+(10+Math.floor(Math.random()*90));try{localStorage.setItem('oa-code',code)}catch(e){}};
-const groups=()=>{const m=new Map();ord.forEach(o=>{const g=m.get(o.n)||{n:o.n,v:o.v,q:0};g.q++;m.set(o.n,g)});return[...m.values()]};
-function updWA(t){const nm=(document.getElementById('cn').value||'').trim();const items=groups().map(g=>`${g.q}× ${g.n} ${fmt(g.v*g.q)}`).join('\n');
- const msg=`🧾 *Order #${code}*\n*Name:* ${nm||'-'}\n\n${items}\n\n*Total: ${fmt(t)}*\nScreenshot of payment attached 👇🏾`;
- document.getElementById('wal').href=`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`}
-function draw(){
- if(ord.length&&!code)newCode();if(!ord.length&&code){code='';try{localStorage.removeItem('oa-code')}catch(e){}}
- const t=ord.reduce((a,b)=>a+b.v,0),g=groups(),n=ord.length;
- document.getElementById('bt').textContent=fmt(t);document.getElementById('bn').textContent=`${n} item${n===1?'':'s'}`;
- document.getElementById('bar').classList.toggle('show',n>0);
- document.getElementById('co-empty').hidden=n>0;document.getElementById('co-steps').hidden=!n;
- document.getElementById('oc').textContent='#'+code;
- document.getElementById('ol').innerHTML=g.map(o=>`<li><span class="q"><button data-m="${esc(o.n)}" aria-label="One less ${esc(o.n)}">−</button><b>${o.q}</b><button data-p="${esc(o.n)}" aria-label="One more ${esc(o.n)}">+</button></span><span class="on">${esc(o.n)}</span><span class="ov">${fmt(o.v*o.q)}</span></li>`).join('');
- document.getElementById('ot').textContent=fmt(t);document.getElementById('tt').textContent=fmt(t);document.getElementById('tc').dataset.v=String(t);
- document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{const i=ord.findIndex(o=>o.n===b.dataset.m);if(i>-1)ord.splice(i,1);save();draw()}));
- document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{const o=ord.find(o=>o.n===b.dataset.p);if(o)ord.push({...o});save();draw()}));
- updWA(t);
- document.querySelectorAll('.card').forEach(c=>{const nm=all[+c.dataset.k].n;const q=ord.filter(o=>o.n===nm||o.n.startsWith(nm+' (')).length;const pc=c.querySelector('.pc span');pc.querySelector('.qty')?.remove();if(q)pc.insertAdjacentHTML('beforeend',`<span class="qty">×${q}</span>`)})}
-document.getElementById('bgo').addEventListener('click',()=>{document.getElementById('pay').scrollIntoView()});
-document.getElementById('tc').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(b.dataset.v);b.textContent='Copied!'}catch(err){b.textContent='Copy failed'}setTimeout(()=>b.textContent='Copy amount',1800)});
-document.getElementById('cn').addEventListener('input',()=>updWA(ord.reduce((a,b)=>a+b.v,0)));
-document.getElementById('clr').addEventListener('click',()=>{ord=[];save();draw()});
-draw();
+function renderAdd(x){document.getElementById('sa').innerHTML=isSold(x)?'<button disabled class="soldbtn">Sold out for today</button>':''}
 // ---- chef's pick ----
 const notes=["Trust me on this one.","This is the one I'd have.","Good choice. Well, my choice.","You won't regret it."];
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -348,8 +297,7 @@ function openPick(){
  document.getElementById('sg').innerHTML='';
  const pk=document.getElementById('pk');pk.hidden=false;pk.textContent=`${rnd(notes)} — Chef Eunice`;
  const sa=document.getElementById('sa');
- sa.innerHTML=`<button id="pa">Add all three · ${fmt(tot)}</button><button id="pr" class="again">Pick again</button>`;
- document.getElementById('pa').addEventListener('click',e=>{items.forEach(([k,n,v])=>ord.push({n,v}));save();draw();e.target.textContent='Added ✓';e.target.classList.add('ok');setTimeout(close,500)});
+ sa.innerHTML=`<button id="pr" class="again">Pick again</button>`;
  document.getElementById('pr').addEventListener('click',openPick);
  app.classList.add('open');sh.scrollTop=0;
 }
@@ -359,7 +307,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 document.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.dataset.c);b.textContent='Copied!'}catch(e){b.textContent='Copy failed'}setTimeout(()=>b.textContent='Copy',1800)}));
 const links=[...document.querySelectorAll('nav a')];
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-35% 0px -60% 0px'});
-['food','drinks','snacks','pay'].forEach(id=>io.observe(document.getElementById(id)));
+['food','drinks','snacks'].forEach(id=>io.observe(document.getElementById(id)));
 }
 </script>
 </body></html>
